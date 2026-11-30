@@ -1,0 +1,41 @@
+{
+  "name": "Mirage | Solicitud de alianza B2B",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mirage/tiendas-aliadas",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "82a536e6-7ae1-477b-982b-af681a642054",
+      "name": "Solicitud guardada",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "8373ce1d-3d66-4806-bd6d-db7e0719028b"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "resource": "webhook",
+        "operation": "sendLegacy",
+        "content": "={{ 'Nueva solicitud de alianza #' + String($json.body.contactId || '').replace(/[^0-9]/g, '') + ' · ' + String($json.body.storeName || 'Tienda').replace(/[@<>]/g, '').replace(/[\\r\\n]+/g, ' ').slice(0, 160) }}",
+        "options": { "wait": true }
+      },
+      "id": "777487be-48e8-4d44-8fca-7857463dda2a",
+      "name": "Avisar al equipo",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [280, 0]
+    }
+  ],
+  "connections": {
+    "Solicitud guardada": {
+      "main": [[{ "node": "Avisar al equipo", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "timezone": "America/Lima" }
+}

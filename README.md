@@ -75,6 +75,21 @@ npm start
 
 Abre tu navegador en `http://localhost:4200`.
 
+### Guía de la API para tiendas
+
+En **Para tiendas**, el enlace **Documentación de la API** apunta al [gateway local](http://127.0.0.1:8088/docs). Para habilitarlo en producción, asigna la URL HTTPS pública de `/docs` a `storeDocsUrl` en `frontend/src/environments/environment.ts` antes de compilar. Usa el origen del API Gateway de Mirage, distinto al backend de formularios de la landing.
+
+## Avisos de alianzas en Discord con n8n
+
+Al guardar una solicitud en `POST /api/contacts`, el backend envía a n8n el ID de la solicitud, el nombre de la tienda y la fecha. n8n publica el ID y la tienda en un canal de Discord. La landing confirma el registro en Neon aunque el aviso falle. Las solicitudes registradas mientras n8n no esté disponible no se reenvían automáticamente.
+
+1. Desde la raíz de la landing, ejecuta `docker compose -f n8n/compose.yaml up -d` y abre [n8n](http://localhost:5678). Crea la cuenta de administrador de la instancia local si es la primera vez.
+2. Crea un workflow e importa `n8n/store-contact.workflow.json` desde el menú del editor. En el nodo **Solicitud guardada**, crea una credencial **Header Auth** con nombre de encabezado `X-Mirage-Webhook-Token` y un secreto aleatorio. Usa ese mismo secreto en el backend.
+3. En un canal privado de Discord, crea un webhook desde **Editar canal → Integraciones → Webhooks**. En el nodo **Avisar al equipo**, crea una credencial de tipo **Discord Webhook** y pega allí la URL de Discord.
+4. Publica el workflow. Copia la **Production URL** del nodo de entrada en `N8N_STORE_CONTACT_WEBHOOK_URL` y el secreto del paso 2 en `N8N_STORE_CONTACT_WEBHOOK_TOKEN`, dentro de `backend/.env`. Reinicia el backend. Para probar el formulario, usa una tienda ficticia y revisa el canal y la pestaña **Executions** en n8n.
+
+Para la demo, corre el backend y n8n en el mismo equipo. Si el backend está desplegado en otro servidor, configura un webhook HTTPS de n8n accesible desde allá. Las dos credenciales se configuran fuera de Git y n8n guarda su estado local en el volumen de Docker.
+
 ---
 
 ## 🚀 Guía de Despliegue en Render + Neon

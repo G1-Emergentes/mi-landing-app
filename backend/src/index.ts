@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import prisma from './lib/prisma';
+import { notifyStoreContact } from './lib/notifyStoreContact';
 
 dotenv.config();
 
@@ -76,6 +77,7 @@ app.post('/api/contacts', async (req: Request, res: Response) => {
       },
     });
 
+    void notifyStoreContact(newContact);
     return res.status(201).json({
       success: true,
       data: newContact,
